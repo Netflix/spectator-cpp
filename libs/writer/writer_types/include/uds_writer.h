@@ -4,7 +4,6 @@
 
 #include <chrono>
 #include <string>
-#include <boost/asio.hpp>
 #include <memory>
 
 namespace spectator {
@@ -23,10 +22,11 @@ class UDSWriter final : public BaseWriter
     void Close() override;
 
    private:
+    // The Boost.Asio socket and endpoint. Defined in uds_writer.cpp, which keeps Boost out of this public header.
+    struct Asio;
+
     std::string m_socketPath;
-    std::unique_ptr<boost::asio::io_context> m_ioContext;
-    std::unique_ptr<boost::asio::local::datagram_protocol::socket> m_socket;
-    boost::asio::local::datagram_protocol::endpoint m_endpoint;
+    std::unique_ptr<Asio> m_asio;
     bool m_socketEstablished;
     std::chrono::milliseconds m_receiverFullWait;
     

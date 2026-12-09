@@ -30,8 +30,10 @@ target_include_directories(spectator-registry
 target_link_libraries(spectator-registry
     PUBLIC
     spdlog::spdlog
-    Boost::boost
     Threads::Threads
+    # Only the writer sources use Boost; the public headers do not include it, so consumers do not need it.
+    PRIVATE
+    Boost::boost
 )
 add_executable(registry-test test_registry.cpp)
 target_link_libraries(registry-test PRIVATE

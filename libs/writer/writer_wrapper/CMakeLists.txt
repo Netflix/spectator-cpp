@@ -26,6 +26,8 @@ target_link_libraries(writer_test
     spectator-meter-types
     spectator-meter-id
     uds_server_lib
+    # test_writer.cpp uses Boost.Asio itself.
+    Boost::boost
 )
 add_test(NAME writer_test COMMAND writer_test)
 
