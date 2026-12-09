@@ -4,7 +4,6 @@
 
 #include <memory>
 #include <string>
-#include <boost/asio.hpp>
 
 namespace spectator {
 
@@ -17,11 +16,12 @@ class UDPWriter final : public BaseWriter
     void Close() override;
 
    private:
+    // The Boost.Asio socket and endpoint. Defined in udp_writer.cpp, which keeps Boost out of this public header.
+    struct Asio;
+
     std::string m_host;
     int m_port;
-    std::unique_ptr<boost::asio::io_context> m_io_context;
-    std::unique_ptr<boost::asio::ip::udp::socket> m_socket;
-    boost::asio::ip::udp::endpoint m_endpoint;
+    std::unique_ptr<Asio> m_asio;
     bool m_socketEstablished;
     
     bool CreateSocket();

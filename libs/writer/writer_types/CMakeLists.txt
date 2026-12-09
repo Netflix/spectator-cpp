@@ -14,8 +14,10 @@ target_include_directories(spectator-writer-types
 target_link_libraries(spectator-writer-types
     PUBLIC
     spectator-logger
-    Boost::boost
     Threads::Threads
+    # Only the sources use Boost; the public headers do not include it, so consumers do not need it.
+    PRIVATE
+    Boost::boost
 )
 
 set(TEST_SOURCES
@@ -41,13 +43,14 @@ foreach(test_file ${TEST_SOURCES})
         ${CMAKE_CURRENT_SOURCE_DIR}/test_utils/uds_server
     )
     
-    # Link against GTest and other required libraries
+    # Link against GTest and other required libraries. test_uds_writer.cpp uses Boost.Asio itself.
     target_link_libraries(${test_name} PRIVATE 
         GTest::GTest 
         GTest::Main
         spectator-writer-types
         udp_server_lib
         uds_server_lib
+        Boost::boost
     )
     
     # Add the test to CTest
