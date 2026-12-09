@@ -5,10 +5,6 @@
 #include <meter_types.h>
 #include <writer.h>
 
-// Only for spdlog::level::level_enum. Deliberately not <logger.h>, which would
-// also drag in spdlog/async.h, fmt, and the spectator::Logger name.
-#include <spdlog/common.h>
-
 #include <memory>
 #include <string>
 #include <map>
@@ -18,10 +14,22 @@
 
 namespace spectator {
 
-// Sets the severity threshold of the spectator logger. Lets callers adjust
-// logging without including <logger.h>, so spectator::Logger stays out of
-// consumers' namespaces. No-op if the logger failed to initialize.
-void SetLogLevel(spdlog::level::level_enum level);
+// Severity levels of the spectator logger, from the most to the least verbose.
+// Off logs nothing.
+enum class LogLevel
+{
+    Trace,
+    Debug,
+    Info,
+    Warn,
+    Error,
+    Critical,
+    Off
+};
+
+// Sets the severity threshold of the spectator logger, without callers needing
+// spdlog or <logger.h>. No-op if the logger failed to initialize.
+void SetLogLevel(LogLevel level);
 
 class Registry
 {

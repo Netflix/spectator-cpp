@@ -12,6 +12,8 @@ target_include_directories(spectator-writer-config
 target_link_libraries(spectator-writer-config
     PUBLIC
     spectator-writer-types
+    # Only the sources use the logger (spdlog); the public header does not include it.
+    PRIVATE
     spectator-logger
 )
 
