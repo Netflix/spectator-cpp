@@ -1,15 +1,11 @@
-add_library(spectator-utils STATIC
+target_sources(spectator-registry
+    PRIVATE
     src/util.cpp
     include/singleton.h
     include/util.h
 )
 
-target_include_directories(spectator-utils
+target_include_directories(spectator-registry
     PUBLIC
-    include
-)
-
-target_link_libraries(spectator-utils
-	PUBLIC
-	spectator-meter-id
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )

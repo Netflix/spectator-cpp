@@ -1,8 +1,7 @@
-add_library(spectator-meter-types INTERFACE)
-
-target_include_directories(spectator-meter-types
-    INTERFACE
-    include
+# Header-only.
+target_include_directories(spectator-registry
+    PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 # List all the test files
@@ -31,9 +30,7 @@ foreach(test_file ${TEST_SOURCES})
     target_link_libraries(${test_name} PRIVATE 
         GTest::GTest 
         GTest::Main
-        spectator-meter-types
-        spectator-meter-id
-        spectator-writer-wrapper
+        spectator-registry
     )
     
     # Add the test to CTest
