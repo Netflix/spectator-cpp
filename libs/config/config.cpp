@@ -4,12 +4,12 @@
 #include <logger.h>
 #include <util.h>
 
-#include <algorithm>
-#include <cctype>
 #include <cstdlib>
 #include <initializer_list>
 
 namespace spectator {
+
+namespace {
 
 struct ConfigConstants
 {
@@ -24,8 +24,8 @@ struct ConfigConstants
 
 // Sets tags[tag] from the first of env_vars that is set and not empty or whitespace-only. The value is stored as-is
 // (not trimmed).
-static void AddFirstNonEmpty(std::unordered_map<std::string, std::string>& tags, const char* tag,
-                             std::initializer_list<const char*> env_vars)
+void AddFirstNonEmpty(std::unordered_map<std::string, std::string>& tags, const char* tag,
+                      std::initializer_list<const char*> env_vars)
 {
     for (const char* env_var : env_vars)
     {
@@ -62,6 +62,8 @@ std::unordered_map<std::string, std::string> CalculateTags(
 
     return valid_tags;
 }
+
+}  // namespace
 
 Config::Config(const WriterConfig& writerConfig, const std::unordered_map<std::string, std::string>& extraTags,
                bool includeEnvTags)
