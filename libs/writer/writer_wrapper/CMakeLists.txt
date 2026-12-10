@@ -19,8 +19,9 @@ target_link_libraries(writer_test
     GTest::Main
     spectator-registry
     uds_server_lib
-    # test_writer.cpp uses Boost.Asio itself.
+    # test_writer.cpp uses Boost.Asio and the logger itself.
     Boost::boost
+    spectator-logger
 )
 add_test(NAME writer_test COMMAND writer_test)
 
@@ -33,5 +34,7 @@ target_link_libraries(buffered_writer_test
     GTest::GTest
     GTest::Main
     spectator-registry
+    # test_buffered_writer.cpp uses the logger and spdlog itself.
+    spectator-logger
 )
 add_test(NAME buffered_writer_test COMMAND buffered_writer_test)

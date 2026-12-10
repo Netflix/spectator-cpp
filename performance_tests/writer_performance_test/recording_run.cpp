@@ -253,7 +253,7 @@ try
     // The lines go where this test listens, whatever the environment says.
     unsetenv("SPECTATOR_OUTPUT_LOCATION");
     // What the library logs is not part of what is measured, and a send that fails shows in the lines that arrive.
-    spectator::SetLogLevel(spdlog::level::off);
+    spectator::SetLogLevel(spectator::LogLevel::Off);
 
     // No tags from the environment, so that the lines are the same on every machine.
     const spectator::WriterConfig writerConfig = scenario.bufferSize == 0

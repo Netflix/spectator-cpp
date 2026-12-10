@@ -24,10 +24,10 @@ add_library(spectator-registry)
 
 target_link_libraries(spectator-registry
     PUBLIC
-    spdlog::spdlog
     Threads::Threads
-    # Only the writer sources use Boost; the public headers do not include it, so consumers do not need it.
+    # Only the sources use spdlog and Boost; the public headers include neither, so consumers do not need their headers.
     PRIVATE
+    spdlog::spdlog
     Boost::boost
 )
 

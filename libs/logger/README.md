@@ -1,7 +1,8 @@
 # Spectator Logger
 
 `spectator::Logger` is a thin wrapper around an spdlog async logger named `spectator`, which writes to stdout. The
-library uses it for its own messages.
+library's sources use it for their own messages. It is internal: `logger.h` is not on the include path of projects that
+use the library, since it includes spdlog.
 
 ## Usage
 
@@ -19,9 +20,12 @@ void Example(const std::string& username)
 }
 ```
 
-The functions are `debug`, `info`, `warn` and `error`. The default level is `info`. To change it, for example to keep
-only the library's warnings and errors, call this before creating the `WriterConfig`, `Config` and `Registry`:
+The functions are `debug`, `info`, `warn` and `error`. The default level is `info`. Projects that use the library change
+it with `SetLogLevel` from `registry.h`, for example to keep only the library's warnings and errors. Call it before
+creating the `WriterConfig`, `Config` and `Registry`:
 
 ```cpp
-spectator::Logger::GetLogger()->set_level(spdlog::level::warn);
+#include <registry.h>
+
+spectator::SetLogLevel(spectator::LogLevel::Warn);
 ```
