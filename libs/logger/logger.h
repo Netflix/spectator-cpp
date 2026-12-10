@@ -1,91 +1,104 @@
 #pragma once
 
-#include <singleton.h>
-
-#include <iostream>
+#include <cstddef>
+#include <cstdlib>
 #include <memory>
-#include <string>
+#include <utility>
 
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/stdout_color_sinks.h>
-#include <spdlog/async.h>
-#include <fmt/core.h>
+#include <spdlog/async_logger.h>
+#include <spdlog/details/thread_pool.h>
+#include <spdlog/sinks/ansicolor_sink.h>
 
 namespace spectator {
 
-constexpr const char* kMainLogger = "spectator";
-
-class Logger final : public Singleton<Logger>
+// The library's logger: an spdlog async logger named "spectator" that writes to stdout. The functions forward to it
+// the way spdlog::info() and the others forward to spdlog's default logger. A message without arguments is not
+// treated as a format string.
+class Logger final
 {
-   private:
-    std::shared_ptr<spdlog::logger> m_logger;
-
-    friend class Singleton<Logger>;
-
-    Logger()
-    {
-        try
-        {
-            m_logger = spdlog::create_async_nb<spdlog::sinks::ansicolor_stdout_sink_mt>(kMainLogger);
-        }
-        catch (const spdlog::spdlog_ex& ex)
-        {
-            std::cerr << "Log initialization failed: " << ex.what() << "\n";
-            m_logger = nullptr;
-        }
-    }
-
-    ~Logger() = default;
-    Logger(const Logger&) = delete;
-    Logger& operator=(const Logger&) = delete;
-    Logger(Logger&&) = delete;
-    Logger& operator=(Logger&&) = delete;
-
    public:
-    static spdlog::logger* GetLogger() { return GetInstance().m_logger.get(); }
+    static spdlog::logger* GetLogger() { return Instance().m_logger.get(); }
 
-    static void debug(const std::string& msg)
+    template <typename T>
+    static void debug(const T& msg)
     {
         GetLogger()->debug(msg);
     }
 
-    static void info(const std::string& msg)
+    template <typename T>
+    static void info(const T& msg)
     {
         GetLogger()->info(msg);
     }
 
-    static void warn(const std::string& msg)
+    template <typename T>
+    static void warn(const T& msg)
     {
         GetLogger()->warn(msg);
     }
 
-    static void error(const std::string& msg)
+    template <typename T>
+    static void error(const T& msg)
     {
         GetLogger()->error(msg);
     }
 
     template <typename... Args>
-    static void debug(fmt::format_string<Args...> fmt, Args&&... args)
+    static void debug(spdlog::format_string_t<Args...> fmt, Args&&... args)
     {
         GetLogger()->debug(fmt, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
-    static void info(fmt::format_string<Args...> fmt, Args&&... args)
+    static void info(spdlog::format_string_t<Args...> fmt, Args&&... args)
     {
         GetLogger()->info(fmt, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
-    static void warn(fmt::format_string<Args...> fmt, Args&&... args)
+    static void warn(spdlog::format_string_t<Args...> fmt, Args&&... args)
     {
         GetLogger()->warn(fmt, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
-    static void error(fmt::format_string<Args...> fmt, Args&&... args)
+    static void error(spdlog::format_string_t<Args...> fmt, Args&&... args)
     {
         GetLogger()->error(fmt, std::forward<Args>(args)...);
+    }
+
+   private:
+    // spdlog allocates every slot of the queue up front, about 400 bytes each: its default of 8192 slots costs about
+    // 3.4 MiB. When the queue is full, the oldest message is dropped, so logging never blocks the caller.
+    static constexpr std::size_t kQueueSize = 1024;
+
+    // The logger has a thread pool of its own and is not registered with spdlog, so the application's own use of
+    // spdlog (a logger of the same name, spdlog::set_level(), spdlog::shutdown()) does not affect it. The logger holds
+    // only a weak reference to the pool.
+    std::shared_ptr<spdlog::details::thread_pool> m_threadPool =
+        std::make_shared<spdlog::details::thread_pool>(kQueueSize, 1);
+    std::shared_ptr<spdlog::logger> m_logger =
+        std::make_shared<spdlog::async_logger>("spectator", std::make_shared<spdlog::sinks::ansicolor_stdout_sink_mt>(),
+                                               m_threadPool, spdlog::async_overflow_policy::overrun_oldest);
+
+    Logger() { std::atexit(Shutdown); }
+
+    // Created on first use and never destroyed, so code that logs while the process exits, such as a detached thread
+    // or the destructor of a static object, does not use a destroyed logger.
+    static Logger& Instance()
+    {
+        static Logger* const instance = new Logger();
+        return *instance;
+    }
+
+    // Runs while the process exits, where a static Logger would be destroyed. Turns logging off, then sends the
+    // messages still queued and stops the thread. A thread that was already logging gets a line on stderr from
+    // spdlog, "async log: thread pool doesn't exist anymore", in place of its message.
+    static void Shutdown()
+    {
+        Logger& self = Instance();
+        self.m_logger->set_level(spdlog::level::off);
+        self.m_threadPool.reset();
     }
 };
 

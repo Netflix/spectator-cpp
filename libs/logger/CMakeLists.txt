@@ -17,3 +17,17 @@ target_link_libraries(spectator-logger
     INTERFACE
     spdlog::spdlog
 )
+
+add_executable(logger_test
+    test_logger.cpp
+)
+
+target_link_libraries(logger_test
+    PRIVATE
+    GTest::gtest
+    GTest::gtest_main
+    spectator-registry
+    spectator-logger
+)
+
+add_test(NAME logger_test COMMAND logger_test)
