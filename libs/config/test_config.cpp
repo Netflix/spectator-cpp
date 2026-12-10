@@ -19,6 +19,10 @@ class EnvironmentVariableGuard
         }
     }
 
+    // A copy would restore the variable a second time.
+    EnvironmentVariableGuard(const EnvironmentVariableGuard&) = delete;
+    EnvironmentVariableGuard& operator=(const EnvironmentVariableGuard&) = delete;
+
     void setValue(const std::string& value) const { setenv(m_name.c_str(), value.c_str(), 1); }
 
     void unsetValue() const { unsetenv(m_name.c_str()); }
@@ -401,4 +405,20 @@ TEST_F(ConfigTest, IncludeEnvTagsFalse)
         EXPECT_EQ(config.GetExtraTags().at("nf.container"), "passed-in");
         EXPECT_EQ(config.GetExtraTags().at("nf.process"), "passed-in");
     }
+}
+
+// Returning a named Config from a function uses its move constructor.
+Config MakeConfig(const std::unordered_map<std::string, std::string>& tags)
+{
+    Config config(WriterConfig(WriterTypes::Memory), tags, false);
+    return config;
+}
+
+TEST_F(ConfigTest, ReturnedFromFunction)
+{
+    const Config config = MakeConfig({{"app", "test-app"}});
+
+    EXPECT_EQ(config.GetWriterType(), WriterType::Memory);
+    EXPECT_EQ(config.GetExtraTags().size(), 1);
+    EXPECT_EQ(config.GetExtraTags().at("app"), "test-app");
 }

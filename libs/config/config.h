@@ -21,16 +21,25 @@ class Config
     ~Config() = default;
     Config(const Config& other) = default;
     Config& operator=(const Config& other) = delete;
-    Config(Config&& other) = delete;
+    Config(Config&& other) = default;
     Config& operator=(Config&& other) = delete;
 
-    const std::unordered_map<std::string, std::string>& GetExtraTags() const noexcept { return m_extraTags; }
+    [[nodiscard]] const std::unordered_map<std::string, std::string>& GetExtraTags() const noexcept
+    {
+        return m_extraTags;
+    }
 
-    const std::string& GetWriterLocation() const noexcept { return m_writerConfig.GetLocation(); }
-    const WriterType& GetWriterType() const noexcept { return m_writerConfig.GetType(); }
-    const unsigned int GetWriterBufferSize() const noexcept { return m_writerConfig.GetBufferSize(); }
-    std::chrono::milliseconds GetWriterFlushInterval() const noexcept { return m_writerConfig.GetFlushInterval(); }
-    FullBufferPolicy GetWriterFullBufferPolicy() const noexcept { return m_writerConfig.GetFullBufferPolicy(); }
+    [[nodiscard]] const std::string& GetWriterLocation() const noexcept { return m_writerConfig.GetLocation(); }
+    [[nodiscard]] WriterType GetWriterType() const noexcept { return m_writerConfig.GetType(); }
+    [[nodiscard]] unsigned int GetWriterBufferSize() const noexcept { return m_writerConfig.GetBufferSize(); }
+    [[nodiscard]] std::chrono::milliseconds GetWriterFlushInterval() const noexcept
+    {
+        return m_writerConfig.GetFlushInterval();
+    }
+    [[nodiscard]] FullBufferPolicy GetWriterFullBufferPolicy() const noexcept
+    {
+        return m_writerConfig.GetFullBufferPolicy();
+    }
 
 
    private:
