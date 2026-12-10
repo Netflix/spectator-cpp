@@ -13,10 +13,10 @@ target_include_directories(spectator-writer-types
 
 target_link_libraries(spectator-writer-types
     PUBLIC
-    spectator-logger
     Threads::Threads
-    # Only the sources use Boost; the public headers do not include it, so consumers do not need it.
+    # Only the sources use the logger (spdlog) and Boost; the public headers include neither.
     PRIVATE
+    spectator-logger
     Boost::boost
 )
 

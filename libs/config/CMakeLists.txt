@@ -8,9 +8,11 @@ target_include_directories(spectator-config
 
 target_link_libraries(spectator-config
     PUBLIC
-    spectator-logger
     spectator-writer-config
     spectator-utils
+    # Only the sources use the logger (spdlog); the public header does not include it.
+    PRIVATE
+    spectator-logger
 )
 
 add_executable(config-tests

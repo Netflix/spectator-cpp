@@ -8,12 +8,39 @@
 
 namespace spectator {
 
-void SetLogLevel(spdlog::level::level_enum level)
+namespace {
+
+spdlog::level::level_enum ToSpdlogLevel(LogLevel level)
+{
+    switch (level)
+    {
+        case LogLevel::Trace:
+            return spdlog::level::trace;
+        case LogLevel::Debug:
+            return spdlog::level::debug;
+        case LogLevel::Info:
+            return spdlog::level::info;
+        case LogLevel::Warn:
+            return spdlog::level::warn;
+        case LogLevel::Error:
+            return spdlog::level::err;
+        case LogLevel::Critical:
+            return spdlog::level::critical;
+        case LogLevel::Off:
+            return spdlog::level::off;
+    }
+    // Not a LogLevel value.
+    return spdlog::level::off;
+}
+
+}  // namespace
+
+void SetLogLevel(LogLevel level)
 {
     // GetLogger() yields nullptr when spdlog initialization failed.
     if (auto* logger = Logger::GetLogger(); logger != nullptr)
     {
-        logger->set_level(level);
+        logger->set_level(ToSpdlogLevel(level));
     }
 }
 
