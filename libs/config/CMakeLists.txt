@@ -1,26 +1,19 @@
-add_library(spectator-config 
+target_sources(spectator-registry
+    PRIVATE
     config.cpp
 )
 
-target_include_directories(spectator-config
+target_include_directories(spectator-registry
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-target_link_libraries(spectator-config
-    PUBLIC
-    spectator-logger
-    spectator-writer-config
-    spectator-utils
 )
 
 add_executable(config-tests
     test_config.cpp
 )
 
-target_link_libraries(config-tests PRIVATE 
-    spectator-config 
-    spectator-writer-config
-    GTest::gtest 
+target_link_libraries(config-tests PRIVATE
+    spectator-registry
+    GTest::gtest
     GTest::gtest_main
 )
 

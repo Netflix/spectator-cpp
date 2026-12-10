@@ -1,23 +1,16 @@
 add_subdirectory(test_utils)
 
-add_library(spectator-writer-types
+# These sources are why spectator-registry links Boost (privately); see the top-level CMakeLists.txt.
+target_sources(spectator-registry
+    PRIVATE
     src/memory_writer.cpp
     src/udp_writer.cpp
     src/uds_writer.cpp
 )
 
-target_include_directories(spectator-writer-types
+target_include_directories(spectator-registry
     PUBLIC
-    include
-)
-
-target_link_libraries(spectator-writer-types
-    PUBLIC
-    spectator-logger
-    Threads::Threads
-    # Only the sources use Boost; the public headers do not include it, so consumers do not need it.
-    PRIVATE
-    Boost::boost
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 set(TEST_SOURCES
@@ -47,7 +40,7 @@ foreach(test_file ${TEST_SOURCES})
     target_link_libraries(${test_name} PRIVATE 
         GTest::GTest 
         GTest::Main
-        spectator-writer-types
+        spectator-registry
         udp_server_lib
         uds_server_lib
         Boost::boost

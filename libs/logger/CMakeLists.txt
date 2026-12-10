@@ -1,12 +1,5 @@
-add_library(spectator-logger INTERFACE)
-
-target_include_directories(spectator-logger
-    INTERFACE
+# Header-only. spectator-registry links spdlog, which logger.h includes.
+target_include_directories(spectator-registry
+    PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-target_link_libraries(spectator-logger
-    INTERFACE
-    spectator-utils
-    spdlog::spdlog
 )

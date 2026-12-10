@@ -1,17 +1,12 @@
-add_library(spectator-writer-wrapper
+target_sources(spectator-registry
+    PRIVATE
     buffered_writer.cpp
     writer.cpp
 )
 
-target_include_directories(spectator-writer-wrapper
+target_include_directories(spectator-registry
     PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-target_link_libraries(spectator-writer-wrapper
-    PUBLIC
-    spectator-logger
-    spectator-writer-types
 )
 
 add_executable(writer_test
@@ -22,9 +17,7 @@ target_link_libraries(writer_test
     PRIVATE
     GTest::GTest
     GTest::Main
-    spectator-writer-wrapper
-    spectator-meter-types
-    spectator-meter-id
+    spectator-registry
     uds_server_lib
     # test_writer.cpp uses Boost.Asio itself.
     Boost::boost
@@ -39,6 +32,6 @@ target_link_libraries(buffered_writer_test
     PRIVATE
     GTest::GTest
     GTest::Main
-    spectator-writer-wrapper
+    spectator-registry
 )
 add_test(NAME buffered_writer_test COMMAND buffered_writer_test)
