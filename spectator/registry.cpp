@@ -35,14 +35,7 @@ spdlog::level::level_enum ToSpdlogLevel(LogLevel level)
 
 }  // namespace
 
-void SetLogLevel(LogLevel level)
-{
-    // GetLogger() yields nullptr when spdlog initialization failed.
-    if (auto* logger = Logger::GetLogger(); logger != nullptr)
-    {
-        logger->set_level(ToSpdlogLevel(level));
-    }
-}
+void SetLogLevel(LogLevel level) { Logger::GetLogger()->set_level(ToSpdlogLevel(level)); }
 
 std::pair<std::string, int> ParseUdpAddress(const std::string& address)
 {

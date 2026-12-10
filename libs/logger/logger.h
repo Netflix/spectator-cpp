@@ -92,8 +92,10 @@ class Logger final
     }
 
     // Runs while the process exits, where a static Logger would be destroyed. Turns logging off, then sends the
-    // messages still queued and stops the thread. A thread that was already logging gets a line on stderr from
-    // spdlog, "async log: thread pool doesn't exist anymore", in place of its message.
+    // messages still queued and stops the thread. Threads should stop logging before the process exits: a thread that
+    // is logging at this moment either gets a line on stderr from spdlog ("async log: thread pool doesn't exist
+    // anymore") in place of its message, or keeps the pool alive and stops its thread itself, while the process goes
+    // on destroying static objects.
     static void Shutdown()
     {
         Logger& self = Instance();

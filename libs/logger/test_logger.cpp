@@ -1,5 +1,6 @@
 #include <logger.h>
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <spdlog/sinks/base_sink.h>
 #include <spdlog/sinks/null_sink.h>
@@ -80,11 +81,13 @@ void LogFromTheDestructorOfAStaticObjectAndExit()
 
 }  // namespace
 
-// Logging after the logger has shut down does nothing. Death test suites run before all other tests, so the logger
-// does not exist yet when the child process is forked.
+// Logging after the logger has shut down does nothing: the process does not crash, and spdlog does not report an
+// error on stderr, such as "async log: thread pool doesn't exist anymore". Death test suites run before all other
+// tests, so the logger does not exist yet when the child process is forked.
 TEST(LoggerDeathTest, LogsWhileTheProcessExits)
 {
-    EXPECT_EXIT(LogFromTheDestructorOfAStaticObjectAndExit(), testing::ExitedWithCode(0), "");
+    EXPECT_EXIT(LogFromTheDestructorOfAStaticObjectAndExit(), testing::ExitedWithCode(0),
+                testing::Not(testing::HasSubstr("LOG ERROR")));
 }
 
 // The application's own use of spdlog does not affect the library's logger. One test, because the logger is created

@@ -28,7 +28,7 @@ enum class LogLevel
 };
 
 // Sets the severity threshold of the spectator logger, without callers needing
-// spdlog or <logger.h>. No-op if the logger failed to initialize.
+// spdlog or <logger.h>.
 void SetLogLevel(LogLevel level);
 
 class Registry

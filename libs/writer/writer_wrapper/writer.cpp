@@ -20,8 +20,9 @@ static constexpr std::chrono::milliseconds RECEIVER_FULL_WAIT{250};
 
 Writer::Writer()
 {
-    // The buffered writer logs from its sender thread and during shutdown, until the end of ~Writer. Constructing
-    // the Logger before this constructor returns makes sure that it is destroyed after the Writer.
+    // The buffered writer logs from its sender thread and during shutdown, until the end of ~Writer. Creating the
+    // Logger before this constructor returns registers the Logger's exit handler first, so the Logger shuts down only
+    // after ~Writer has run.
     Logger::GetLogger();
 }
 
